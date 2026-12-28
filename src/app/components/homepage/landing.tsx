@@ -1,93 +1,81 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-import gsap from 'gsap';
-import ScrollTrigger from 'gsap/ScrollTrigger';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
 
-gsap.registerPlugin(ScrollTrigger);
+const slides = [
+  { type: 'video', src: '/video/Architectural animation for the residence in New Zealand ｜ 3D Visualization for Lamont&Co and JASMAX.mp4', title: 'Residence in landscape' },
+  { type: 'image', src: '/img/Group 8.png', title: 'Manila residence' },
+  { type: 'image', src: '/img/image 15.png', title: 'Interiors in light' },
+];
 
 export default function HomeLanding() {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+  const [manualPaused, setManualPaused] = useState(false);
+  const [systemPaused, setSystemPaused] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const main_container = useRef<HTMLDivElement>(null);
-  const gradient = useRef<HTMLDivElement>(null);
+  const paused = manualPaused || systemPaused || reducedMotion;
 
   useEffect(() => {
-    if (containerRef.current) {
-      gsap.fromTo(
-        containerRef.current,
-        { opacity: 0, y: 50 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 1.2,
-          ease: 'power2.out',
-          scrollTrigger: {
-            trigger: containerRef.current,
-            start: 'top 80%',
-            toggleActions: 'play none none none',
-          },
-        }
-      );
-    }
-
-    if (videoRef.current) {
-      gsap.fromTo(
-        videoRef.current,
-        { opacity: 0 },
-        { opacity: 1, duration: 2, ease: 'power2.out', delay: 0.3 }
-      );
-    }
-
-    if (main_container.current && videoRef.current && gradient.current) {
-      gsap.fromTo(
-        [videoRef.current, gradient.current],
-        {
-          scale: 1,
-          borderRadius: '0px',
-          margin: '0px',
-        },
-        {
-          scale: 0.90,
-          duration: 0.8,
-          ease: 'power2.out',
-          scrollTrigger: {
-            trigger: main_container.current,
-            start: 'top top',
-            end: '+=100',
-            scrub: true,
-          },
-        }
-      );
-    }
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const syncMotion = () => setReducedMotion(media.matches);
+    const syncVisibility = () => setSystemPaused(document.hidden);
+    syncMotion();
+    syncVisibility();
+    media.addEventListener('change', syncMotion);
+    document.addEventListener('visibilitychange', syncVisibility);
+    return () => {
+      media.removeEventListener('change', syncMotion);
+      document.removeEventListener('visibilitychange', syncVisibility);
+    };
   }, []);
 
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (active === 0 && !paused) video.play().catch(() => undefined);
+    else video.pause();
+  }, [active, paused]);
+
+  useEffect(() => {
+    if (paused) return;
+    const timer = window.setInterval(() => setActive((value) => (value + 1) % slides.length), 7000);
+    return () => window.clearInterval(timer);
+  }, [paused]);
+
+  const move = (direction: number) => setActive((value) => (value + direction + slides.length) % slides.length);
+
   return (
-    <div
-      ref={main_container}
-      className="relative min-h-screen overflow-hidden flex items-center justify-center"
-    >
-      <video
-        ref={videoRef}
-        className="absolute inset-0 w-full h-full object-cover z-0"
-        src="/video/Architectural animation for the residence in New Zealand ｜ 3D Visualization for Lamont&Co and JASMAX.mp4"
-        autoPlay
-        loop
-        muted
-        playsInline
-      />
-
-      <div ref={gradient} className="absolute inset-0 z-10 bg-gradient-to-b from-transparent via-black/30 to-black/70 rounded-[15px]" />
-
-      <div ref={containerRef} className="absolute left-40 bottom-56 z-20">
-        <h1 className="text-white text-xl mb-5">
-          Welcome to GrandArchh Design Studio
-        </h1>
-        <h2 className="text-white text-3xl w-[50rem]">
-          Lorem ipsum dolor sit amet consectetur adipisicing elit. Quas labore
-          laborum amet cumque temporibus saepe rerum atque enim dicta. Soluta.
-        </h2>
+    <section className='hero' aria-label='GrandArch featured work'>
+      <div className='hero-media' aria-hidden='true'>
+        <video ref={videoRef} className={`hero-slide ${active === 0 ? 'is-active' : ''}`} src={slides[0].src} poster='/img/Group 8.png' autoPlay={!reducedMotion} loop muted playsInline preload='metadata' />
+        {slides.slice(1).map((slide, index) => (
+          <div key={slide.src} className={`hero-slide ${active === index + 1 ? 'is-active' : ''}`}>
+            <Image src={slide.src} alt='' fill sizes='100vw' priority={index === 0} />
+          </div>
+        ))}
       </div>
-    </div>
+      <div className='hero-shade' />
+      <div className='hero-copy'>
+        <h1>Spaces shaped<br />by <em>light.</em></h1>
+        <Link className='text-link light' href='/Projects'>Explore projects <span>↘</span></Link>
+      </div>
+      <div className='hero-controls refined-hero-controls' aria-label='Hero slider controls'>
+        <div className='hero-slide-meta'>
+          <span>{String(active + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}</span>
+          <strong>{slides[active].title}</strong>
+        </div>
+        <span className='hero-progress'><i style={{ width: `${((active + 1) / slides.length) * 100}%` }} /></span>
+        <div className='hero-buttons'>
+          <button type='button' onClick={() => move(-1)} aria-label='Previous slide'>←</button>
+          <button type='button' onClick={() => move(1)} aria-label='Next slide'>→</button>
+          <button type='button' className='pause' onClick={() => setManualPaused((value) => !value)} aria-label={manualPaused ? 'Play slideshow' : 'Pause slideshow'} aria-pressed={manualPaused}>
+            {manualPaused ? '▶' : 'Ⅱ'}
+          </button>
+        </div>
+      </div>
+    </section>
   );
 }

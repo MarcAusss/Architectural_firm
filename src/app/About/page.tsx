@@ -1,28 +1,10 @@
-import AboutPageAbout from "../components/aboutpage/about";
-import AboutLanding from "../components/aboutpage/landing";
-import AboutTeam from "../components/aboutpage/team";
-import Mainfooter from "../components/footer";
-import Navbar from "../components/navbar";
+import type { Metadata } from 'next';
+import StudioExperience from '../components/studio/StudioExperience';
 
-export default function About() {
-  return (
-    <main>
-        <Navbar/>
-        
-        <div className="relative">
-          <AboutLanding/>
-        </div>
+export const metadata: Metadata = {
+  title: 'Studio',
+  description: 'Discover the collaborative, climate-aware design approach of GrandArch Design Studio in Manila.',
+  openGraph: { title: 'The Studio | GrandArch', description: 'Architecture grounded in light, place, and everyday life.', images: ['/img/image-3.png'] },
+};
 
-
-        <div className="relative">
-          <AboutPageAbout/>
-        </div>
-
-        <div className="relative">
-          <AboutTeam/>
-        </div>
-
-        <Mainfooter/>
-    </main>
-  )
-}
+export default function AboutPage() { return <StudioExperience />; }

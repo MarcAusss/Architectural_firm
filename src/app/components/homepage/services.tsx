@@ -1,71 +1,36 @@
 'use client';
 
-import React from 'react';
-// import './HomeServices.css';
+import Link from 'next/link';
+import { useState } from 'react';
+import Reveal from '../Reveal';
+import { services } from '../../data/site';
 
 export default function HomeServices() {
-  // Handle background mouse position
-  function handleMouseMove(e: React.MouseEvent<HTMLDivElement, MouseEvent>) {
-    const target = e.currentTarget;
-    const rect = target.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    target.style.setProperty('--x', `${x}px`);
-    target.style.setProperty('--y', `${y}px`);
-  }
-
-  // Array of unique services
-  const services = [
-    {
-      number: '01',
-      title: 'Web Development',
-      description:
-        'We build responsive, modern websites with great performance and user experience.',
-    },
-    {
-      number: '02',
-      title: 'UI/UX Design',
-      description:
-        'Crafting visually appealing and intuitive designs tailored to your brand identity.',
-    },
-    {
-      number: '03',
-      title: 'Digital Strategy',
-      description:
-        'We help you grow your online presence and reach your audience effectively.',
-    },
-  ];
+  const [openItem, setOpenItem] = useState<number | null>(null);
 
   return (
-    <div className="my-20">
-      <div className="max-w-[90rem] mx-auto mb-6">
-        <div className="gap-4 flex items-center">
-          <p className="text-lg">What we do</p>
-          <hr className="border w-10" />
-        </div>
-        <h1 className="text-3xl">Our Services</h1>
-      </div>
-
-      <div className="max-w-[97rem] mx-auto flex justify-between gap-10 items-start">
-        {services.map((service) => (
-          <div
-            key={service.number}
-            onMouseMove={handleMouseMove}
-            className="service-card group relative h-full w-full p-10 overflow-hidden transition-all duration-500"
-          >
-            <div className="relative z-10">
-              <div className="flex justify-between items-center">
-                <h1 className="text-2xl font-semibold">{service.title}</h1>
-                <h2 className="text-5xl font-extrabold text-gray-300">
-                  {service.number}
-                </h2>
-              </div>
-              <hr className="border border-gray-300 mb-4 mt-3 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-              <p className="text-lg leading-relaxed">{service.description}</p>
+    <section className='services section-shell' id='services'>
+      <Reveal>
+        <h2>Services</h2>
+        <Link className='text-link services-link' href='/Services'>All services <span>↗</span></Link>
+      </Reveal>
+      <Reveal className='service-list'>
+        {services.map((service, index) => (
+          <div key={service.title} className={`service-item ${openItem === index ? 'is-open' : ''}`}>
+            <button
+              type='button'
+              onClick={() => setOpenItem(openItem === index ? null : index)}
+              aria-expanded={openItem === index}
+              aria-controls={`service-${index}`}
+            >
+              <span>{service.title}</span><i aria-hidden='true' />
+            </button>
+            <div className='service-answer' id={`service-${index}`}>
+              <p>{service.description}</p>
             </div>
           </div>
         ))}
-      </div>
-    </div>
+      </Reveal>
+    </section>
   );
 }
